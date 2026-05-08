@@ -1,6 +1,6 @@
 # Case Study — Real Estate Email Automation
 
-> One real workflow showing how every layer composes into shipped output.
+> One real workflow showing how all 7 layers compose into shipped output.
 > Sanitized — no customer data, but the methodology is exactly how I built the production system.
 
 ---
@@ -13,31 +13,30 @@ Realtors lose deals from slow email response. Manual triage of 50-200 inbound le
 
 ---
 
-## Layer-by-layer execution
+## Mapping the 7 layers to this build
 
-### 1. User memory primed the agent
+### Layer 1 — Memory (user + project)
 
-`~/.claude/CLAUDE.md` already contained:
+User memory (`~/.claude/CLAUDE.md`) already carried my identity, default conventions (kebab-case, conventional commits, file-size limits), and the lazy-load map pointing to brand voice + compliance docs. Project memory (`<project>/CLAUDE.md`) anchored the tech stack (Python 3.11, Postgres 17 + pgvector, IMAP, SMTP, Telegram), critical paths (`customer.yaml.example`, `scripts/deploy-customer.py`, `migrations/`), and naming patterns (`customer_<slug>.yaml`).
 
-- Identity (DFW-based AI Workflow Engineer building real-estate tools)
-- Default conventions (kebab-case, conventional commits, code <200 lines per file)
-- Lazy-load map pointing to brand voice + compliance docs
+The agent never had to be re-told any of this. It was already context.
 
-The agent didn't need to be told any of this — it was already context.
+### Layer 2 — Rules
 
-### 2. Project memory anchored the work
+Global rules (`~/.claude/rules/core.md`, `development-rules.md`) enforced: no fake data or mocks, run compile/typecheck after edits, conventional commits without AI references, work-context paths over CWD when subagents touched another project. These are constitution-level — they applied to every agent spawned during the build.
 
-In the project's `CLAUDE.md`:
+### Layer 3 — Skills catalog
 
-- Tech stack: Python 3.11, Postgres 17 + pgvector, IMAP, SMTP, Telegram bot
-- Critical paths: `customer.yaml.example`, `scripts/deploy-customer.py`, `migrations/`
-- Naming: customer configs use `customer_<slug>.yaml` pattern
+Skills carried repeated workflow knowledge so I never re-explained:
 
-The agent wrote new files matching these conventions automatically.
+- `/cook` re-grounded the agent against current state before each phase
+- `/find-skills database` surfaced the `databases` skill, suggesting correct Postgres migration patterns
+- `/ck:plan` produced the seven phase files with consistent structure
+- `/ship` later packaged the repo for public release
 
-### 3. The `planner` agent designed phases
+### Layer 4 — Specialized agents
 
-I invoked the planner with a 5-line task description. It returned a plan with 7 phases:
+The `planner` agent designed 7 phases from a 5-line task description:
 
 ```
 phase-01-customer-yaml-schema.md
@@ -49,81 +48,32 @@ phase-06-telegram-bot-buttons.md
 phase-07-launchd-service.md
 ```
 
-Each phase had context links, deliverables, step-by-step checklist, definition of done.
+Three `researcher` agents ran in parallel — Telegram approval-button patterns, pgvector latency for short emails, launchd retry semantics on macOS. The `fullstack-developer` built each phase sequentially. The `code-reviewer` caught a race condition in the IMAP poller, a missing index on `lead_classifications`, and a Telegram callback that didn't handle button-spam. The `tester` built and ran smoke tests covering Postgres reachability, IMAP/SMTP auth, Telegram webhook, and Claude CLI live. The `git-manager` committed clean history (conventional commits, scoped per phase, no force-pushes). The `docs-manager` later split the README into a recruiter-friendly version and an `OPERATOR.md` deployment manual.
 
-### 4. Researchers ran in parallel
+Every agent handed off through files, not chat. No context bleed.
 
-I spawned three researcher agents simultaneously:
+### Layer 5 — MCP fleet
 
-- One investigating Telegram Bot API approval-button patterns
-- One investigating pgvector semantic-search performance for short emails
-- One investigating launchd retry semantics on macOS
-
-Each returned a focused report. The planner consolidated the findings into Phase 04-07 details.
-
-### 5. The `fullstack-developer` agent built phases sequentially
-
-For each phase, the developer agent:
-
-- Read the phase file
-- Read the relevant existing source files
-- Wrote the new code
-- Returned a status with files modified
-
-I never re-explained the project context. The agent already had it.
-
-### 6. Skills handled repeated workflows
-
-- `/cook` ran before each phase implementation (skill that re-grounds the agent against current state)
-- `/find-skills database` surfaced the `databases` skill, which suggested correct migration patterns
-- `/ck:plan` was the original planner skill that produced the phase files
-- `/ship` packaged the eventual repo for public release
-
-Each skill contained the workflow knowledge so I didn't have to re-explain it.
-
-### 7. The MCP fleet kept me in the CLI
+I never opened a browser tab during this work. Everything happened in Claude Code:
 
 - **GitHub MCP** — created the repo, pushed code, opened issues
 - **Supabase MCP** — tested the Postgres schema before writing migrations
-- **Vercel MCP** — deployed the marketing landing page in parallel
-- **Perplexity MCP** — verified Telegram Bot API behavior I wasn't sure about
+- **Vercel MCP** — deployed the marketing landing page in parallel with the backend build
+- **Perplexity MCP** — verified Telegram Bot API behavior the agent wasn't sure about
 
-I never opened a browser tab during this work. Everything happened in Claude Code.
+### Layer 6 — Hooks
 
-### 8. Hooks enforced quality
-
-- `dev-rules-reminder` injected the dev rules at session start
+- `dev-rules-reminder` injected dev rules at session start so the agent always re-read them on a new prompt
 - `descriptive-name` nudged kebab-case for new Python files
-- `post-edit-simplify-reminder` suggested running `code-simplifier` after a 200-line edit
+- `post-edit-simplify-reminder` suggested `code-simplifier` after a 200-line edit
 - `cook-after-plan-reminder` reminded me to invoke `/cook` after the planner finished
+- `privacy-block` ensured no customer config field was ever sent to a non-allowlisted destination
 
 I didn't have to remember any of these — they fired automatically.
 
-### 9. The `code-reviewer` agent caught what I missed
+### Layer 7 — Parallel work
 
-After implementation, the reviewer found:
-
-- A race condition in the IMAP poller (two pollers could double-process)
-- A missing index on the `lead_classifications` table
-- A Telegram callback that didn't handle button-spam gracefully
-
-I fixed each in a follow-up phase. Without an adversarial reviewer agent, these ship to production.
-
-### 10. The `tester` agent ran end-to-end smoke tests
-
-Smoke tests covered: Postgres reachable, IMAP auth, SMTP relay, Telegram webhook, Claude CLI live. Each ran as part of the deploy script. The tester agent built these and verified they fail correctly when misconfigured.
-
-### 11. The `git-manager` agent committed clean history
-
-Conventional commits, scoped per phase, no AI references in messages, no force-pushes. Lint ran before commit; tests ran before push.
-
-### 12. The `docs-manager` agent kept the README aligned
-
-Once the system worked, the docs-manager rewrote the README for the recruiter audience and preserved the operator manual as `OPERATOR.md`. Both files reflected the actual code.
-
-### 13. Session state survived breaks
-
-I worked on this across multiple days, sometimes interrupted mid-phase. Each `SessionEnd` hook wrote the in-flight state. Each `SessionStart` read it. I never lost a thread.
+The build spanned multiple days, sometimes interrupted mid-phase. Continuity came from a CK skill that wrote in-flight state at session end and read it at session start (no hook required — domain logic lives in skills, see [`hooks.md`](./hooks.md) for the skill-vs-hook split). When I needed to test a risky migration without polluting the main branch, a throwaway worktree on a feature branch let me try, fail, and delete without consequence.
 
 ---
 
@@ -154,13 +104,14 @@ Very little of it looks like "chatting with an AI." It looks like supervising a 
 
 ## Reproducing this
 
-Every layer in this case study is available to anyone:
+Every layer is documented:
 
-- Memory architecture → see [`memory.md`](./memory.md)
-- MCP fleet → see [`mcp.md`](./mcp.md)
-- Specialized agents → see [`agents.md`](./agents.md)
-- Skill catalog → see [`skills.md`](./skills.md)
-- Hooks → see [`hooks.md`](./hooks.md)
-- Worktrees + multi-session → see [`parallel.md`](./parallel.md)
+- Layer 1 Memory → [`memory.md`](./memory.md)
+- Layer 2 Rules → covered briefly in [`memory.md`](./memory.md)
+- Layer 3 Skills → [`skills.md`](./skills.md)
+- Layer 4 Agents → [`agents.md`](./agents.md)
+- Layer 5 MCP → [`mcp.md`](./mcp.md)
+- Layer 6 Hooks → [`hooks.md`](./hooks.md)
+- Layer 7 Parallel → [`parallel.md`](./parallel.md)
 
 The only proprietary piece is the **customer.yaml** schema and the production deploy. Methodology travels.

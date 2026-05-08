@@ -28,16 +28,11 @@ Three reasons hooks beat memory or rules for enforcement:
 
 If a convention is critical, encode it as a hook.
 
+> Note: `SessionStart` / `SessionEnd` lifecycle handling (env injection, in-flight state capture) is done by a **skill** in my setup, not a hook. Hooks here cover convention reminders, naming nudges, and privacy guardrails only. The split between skill-based vs hook-based automation depends on whether the action needs domain logic (skill) or fast deterministic check (hook).
+
 ---
 
 ## My active hooks
-
-### Session lifecycle
-
-| Hook | Event | Purpose |
-|---|---|---|
-| `session-start-injection` | SessionStart | Inject session env (date, cwd, naming patterns, paths) |
-| `session-end-state` | SessionEnd | Write `session-state.md` capturing in-flight work |
 
 ### Convention reminders
 
